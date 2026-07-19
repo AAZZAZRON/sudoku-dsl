@@ -1,0 +1,10 @@
+name MySudoku;
+grid 9 by 9;
+numbers { 1, 2, 3, 4, 5, 6, 7, 8, 9};
+unique rows;
+unique columns;
+unique boxes 3 by 3;
+unique box 1;
+unique region {
+    r1c1, r1c2, r2c1, r2c2
+};
