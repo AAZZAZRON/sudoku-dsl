@@ -1,5 +1,5 @@
-from parsing.ast import *
-from lexing.token import Token, TokenKind
+from src.ast import *
+from src.tokens import Token, TokenKind
 import re
 
 class Parser:

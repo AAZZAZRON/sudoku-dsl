@@ -1,4 +1,4 @@
-from lexing.token import Token, TokenKind
+from src.tokens import Token, TokenKind
 import re
 
 class FileReader:

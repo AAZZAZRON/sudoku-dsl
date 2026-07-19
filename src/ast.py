@@ -7,6 +7,10 @@ class Area:
     pass
 
 @dataclass
+class NestableArea(Area):
+    pass
+
+@dataclass
 class Cell(Area):
     row: int
     col: int
@@ -37,8 +41,8 @@ class Box(Area):
     num: int
 
 @dataclass
-class Region(Area):
-    cells: list[Area]
+class Region(NestableArea):
+    area: list[Area]
 
 
 # Statements
