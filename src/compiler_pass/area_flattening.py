@@ -3,7 +3,7 @@ from src.compiler_pass.compiler_pass import CompilerPass
 from src.ast import *
 
 class AreaFlatteningPass(CompilerPass):
-    def flatten_area(self, area: NestableArea):
+    def flatten_area(self, area: NestableArea) -> list[Area]:
         print(area)
         new_area = []
         for nested_area in area.area:
@@ -17,4 +17,4 @@ class AreaFlatteningPass(CompilerPass):
         for stmt in ast.stmts:
             match stmt:
                 case UniquenessStmt() if isinstance(stmt.region, NestableArea):
-                    stmt.region = self.flatten_area(stmt.region)
+                    stmt.region.area = self.flatten_area(stmt.region)

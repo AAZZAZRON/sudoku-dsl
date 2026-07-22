@@ -8,42 +8,55 @@ class Area:
 
 @dataclass
 class NestableArea(Area):
-    pass
+    area: list[Area]
 
 @dataclass
 class Cell(Area):
     row: int
     col: int
+    def __eq__(self, other):
+        return isinstance(other, Cell) and self.row == other.row and self.col == other.col
 
 @dataclass
 class Rows(Area):
-    pass
+    def __eq__(self, other):
+        return isinstance(other, Rows)
 
 @dataclass
 class Columns(Area):
-    pass
+    def __eq__(self, other):
+        return isinstance(other, Columns)
 
 @dataclass
 class Boxes(Area):
     row_size: int
     col_size: int
+    def __eq__(self, other):
+        return isinstance(other, Boxes) and self.row_size == other.row_size and self.col_size == other.col_size
 
 @dataclass
 class Row(Area):
     row: int
+    def __eq__(self, other):
+        return isinstance(other, Row) and self.row == other.row
 
 @dataclass
 class Column(Area):
     col: int
+    def __eq__(self, other):
+        return isinstance(other, Column) and self.col == other.col
 
 @dataclass
 class Box(Area):
     num: int
+    def __eq__(self, other):
+        return isinstance(other, Box) and self.num == other.num
 
 @dataclass
 class Region(NestableArea):
-    area: list[Area]
-
+    pass
+    # __eq__ is not needed because Regions will never be compared. 
+    # Other Areas are compared during EliminateDupedAreaPass
 
 # Statements
 @dataclass
