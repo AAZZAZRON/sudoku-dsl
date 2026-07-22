@@ -68,12 +68,12 @@ class NameStmt(Stmt):
     name: str
 
 @dataclass
-class GridStmt(Stmt):
+class GridSizeStmt(Stmt):
     row_size: int
     col_size: int
 
 @dataclass
-class NumbersStmt(Stmt):
+class AllowedNumbersStmt(Stmt):
     numbers: list[int]
 
 @dataclass

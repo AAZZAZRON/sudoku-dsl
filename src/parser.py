@@ -68,7 +68,7 @@ class Parser:
                 self.next_token()
         self.next_token_is(TokenKind.RBRACKET, "numbers closing }")
         self.next_token_is(TokenKind.SEMICOLON, "numbers statement semicolon")
-        return NumbersStmt(numbers)
+        return AllowedNumbersStmt(numbers)
     
     def parse_stmt(self):
         match self.peek_token().kind:
@@ -83,7 +83,7 @@ class Parser:
                 self.next_token_is(TokenKind.BY, "grid by")
                 col_size = self.next_token_is(TokenKind.INTEGER, "grid col size").lexeme
                 self.next_token_is(TokenKind.SEMICOLON, "grid statement semicolon")
-                return GridStmt(row_size, col_size)
+                return GridSizeStmt(row_size, col_size)
             case TokenKind.NUMBERS:
                 return self.parse_numbers_stmt()
             case TokenKind.UNIQUE:

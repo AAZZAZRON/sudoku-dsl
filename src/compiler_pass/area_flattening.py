@@ -1,5 +1,5 @@
 # Area flattening ensures no nested areas exist in the AST. 
-from src.compiler_pass.compiler_pass import CompilerPass
+from src.compiler_pass.compiler_pass import CompilerPass, RequestCtx
 from src.ast import *
 
 class AreaFlatteningPass(CompilerPass):
@@ -13,7 +13,7 @@ class AreaFlatteningPass(CompilerPass):
                 new_area.append(nested_area)
         return new_area
 
-    def run(self, ast):
+    def run(self, ast: AST, ctx: RequestCtx) -> None:
         for stmt in ast.stmts:
             match stmt:
                 case UniquenessStmt() if isinstance(stmt.region, NestableArea):
