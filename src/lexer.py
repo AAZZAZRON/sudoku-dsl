@@ -6,7 +6,6 @@ class FileReader:
         with open(file_name, "r") as f:
             self.text = f.read()
         self.pos = 0
-        print(repr(self.text))
     
     def peek(self):
         if self.pos >= len(self.text):

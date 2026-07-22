@@ -98,5 +98,4 @@ class Parser:
         stmts = []
         while self.peek_token().kind != TokenKind.EOF:
             stmts.append(self.parse_stmt())
-            print(stmts[-1])
         return AST(stmts)

@@ -4,7 +4,6 @@ from src.ast import *
 
 class AreaFlatteningPass(CompilerPass):
     def flatten_area(self, area: NestableArea) -> list[Area]:
-        print(area)
         new_area = []
         for nested_area in area.area:
             if isinstance(nested_area, NestableArea):

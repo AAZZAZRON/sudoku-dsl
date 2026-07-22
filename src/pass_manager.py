@@ -1,3 +1,5 @@
+from ast import AST
+
 from .compiler_pass import *
 
 class PassManager:
@@ -7,9 +9,8 @@ class PassManager:
             AreaFlatteningPass(),
             EliminateDupedAreaPass(),
         ]
-        self.ctx = RequestCtx()
+        self.rctx = RequestCtx()
     
-    def run(self, ast):
+    def run(self, ast: AST) -> None:
         for p in self.passes:
-            ast = p.run(ast)
-        return ast
+            p.run(ast, self.rctx)
