@@ -1,0 +1,4 @@
+- area flattening pass
+- eliminate duplicate constraints (hashes??)
+- expand areas
+- check bounds (ensure each cell is in the bound)
