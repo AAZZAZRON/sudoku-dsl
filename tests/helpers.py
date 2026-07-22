@@ -6,11 +6,16 @@ from src.parser import Parser
 from src.pass_manager import PassManager
 from src.ast import AST
 from src.tokens import Token
+from src.compiler_pass import RequestCtx
 
 
 class DSLTestCase:
     """Base class with helpers for exercising the lexer/parser/pass pipeline from
-    in-memory source strings instead of files on disk."""
+    in-memory source strings instead of files on disk. A fresh RequestCtx is
+    created before each test method as self.ctx."""
+
+    def setup_method(self):
+        self.ctx = RequestCtx()
 
     def lex_source(self, source: str) -> list[Token]:
         fd, path = tempfile.mkstemp(suffix=".ir")

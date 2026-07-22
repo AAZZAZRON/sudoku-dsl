@@ -11,6 +11,7 @@ from src.ast import (
     Boxes,
 )
 from src.compiler_pass.eliminate_duped_area import EliminateDupedAreaPass
+from tests.helpers import DSLTestCase
 
 
 def make_ast(areas):
@@ -23,55 +24,53 @@ def assert_same_areas(actual, expected):
     assert sorted(actual, key=repr) == sorted(expected, key=repr)
 
 
-def test_no_dupes_is_a_no_op():
-    areas = [Cell(1, 1), Row(2), Column(3), Rows(), Columns(), Box(4), Boxes(2, 2)]
-    ast = make_ast(list(areas))
+class TestEliminateDupedArea(DSLTestCase):
+    def test_no_dupes_is_a_no_op(self):
+        areas = [Cell(1, 1), Row(2), Column(3), Rows(), Columns(), Box(4), Boxes(2, 2)]
+        ast = make_ast(list(areas))
 
-    EliminateDupedAreaPass().run(ast)
+        EliminateDupedAreaPass().run(ast, self.ctx)
 
-    assert_same_areas(ast.stmts[0].region.area, areas)
+        assert_same_areas(ast.stmts[0].region.area, areas)
 
+    def test_dedupes_once(self):
+        ast = make_ast([Cell(1, 1), Cell(1, 1), Row(2), Column(3)])
 
-def test_dedupes_once():
-    ast = make_ast([Cell(1, 1), Cell(1, 1), Row(2), Column(3)])
+        EliminateDupedAreaPass().run(ast, self.ctx)
 
-    EliminateDupedAreaPass().run(ast)
+        assert_same_areas(ast.stmts[0].region.area, [Cell(1, 1), Row(2), Column(3)])
 
-    assert_same_areas(ast.stmts[0].region.area, [Cell(1, 1), Row(2), Column(3)])
+    def test_dedupes_multiple(self):
+        ast = make_ast(
+            [
+                Cell(1, 1),
+                Cell(1, 1),
+                Row(1),
+                Row(1),
+                Column(2),
+                Column(2),
+                Box(3),
+                Boxes(2, 2),
+                Boxes(2, 2),
+            ]
+        )
 
+        EliminateDupedAreaPass().run(ast, self.ctx)
 
-def test_dedupes_multiple():
-    ast = make_ast(
-        [
-            Cell(1, 1),
-            Cell(1, 1),
-            Row(1),
-            Row(1),
-            Column(2),
-            Column(2),
-            Box(3),
-            Boxes(2, 2),
-            Boxes(2, 2),
-        ]
-    )
+        assert_same_areas(
+            ast.stmts[0].region.area,
+            [Cell(1, 1), Row(1), Column(2), Box(3), Boxes(2, 2)],
+        )
 
-    EliminateDupedAreaPass().run(ast)
+    def test_equal_but_distinct_instances_dedupe(self):
+        # Row(1) and Row(1) are separate objects but must be treated as duplicates
+        # via structural (dataclass) equality, not identity.
+        a, b = Row(1), Row(1)
+        assert a is not b
+        assert a == b
 
-    assert_same_areas(
-        ast.stmts[0].region.area,
-        [Cell(1, 1), Row(1), Column(2), Box(3), Boxes(2, 2)],
-    )
+        ast = make_ast([a, b])
 
+        EliminateDupedAreaPass().run(ast, self.ctx)
 
-def test_equal_but_distinct_instances_dedupe():
-    # Row(1) and Row(1) are separate objects but must be treated as duplicates
-    # via structural (dataclass) equality, not identity.
-    a, b = Row(1), Row(1)
-    assert a is not b
-    assert a == b
-
-    ast = make_ast([a, b])
-
-    EliminateDupedAreaPass().run(ast)
-
-    assert ast.stmts[0].region.area == [Row(1)]
+        assert ast.stmts[0].region.area == [Row(1)]
