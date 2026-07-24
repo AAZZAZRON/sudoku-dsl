@@ -1,4 +1,18 @@
-- area flattening pass
-- eliminate duplicate constraints (hashes??)
-- expand areas
-- check bounds (ensure each cell is in the bound)
+## 07/18
+- design basic language (cells, unique constraint, other misc. settings like Name and GridStmt)
+- implemented lexer and parser
+
+## 07/19
+- added area flattening pass and set up testing framework
+
+## 07/21
+- think more about testing framework and set up unit tests for area flattening pass
+- add eliminate deduped area pass
+
+## 07/23
+- found repetitive graph traversal pattern
+- extracted out into a visitor - this makes passes much easier to write
+- thought about extending the language further
+    - DSL compiler -> constraint graph (which should have enough information for styling and constraint logic)
+    - build a separate frontend, where on edit, check the constraints on that cell to assert the graph is correct
+- need to eventually add golden tests. Not sure what the best way is to easily write test cases for this :(. Maybe a combinatorial generator :O
