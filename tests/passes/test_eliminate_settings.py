@@ -9,7 +9,7 @@ class TestEliminateSettings(DSLTestCase):
         keep = UniquenessStmt(Row(1))
         ast = AST([NameStmt("MySudoku"), keep])
 
-        EliminateSettingsPass().run(ast, self.ctx)
+        ast = EliminateSettingsPass().run(ast, self.ctx)
 
         assert ast.stmts == [keep]
         assert self.ctx.get(CtxKey.NAME) == "MySudoku"
@@ -18,7 +18,7 @@ class TestEliminateSettings(DSLTestCase):
         keep = UniquenessStmt(Row(1))
         ast = AST([GridSizeStmt(9, 9), keep])
 
-        EliminateSettingsPass().run(ast, self.ctx)
+        ast = EliminateSettingsPass().run(ast, self.ctx)
 
         assert ast.stmts == [keep]
         assert self.ctx.get(CtxKey.ROWS) == 9
@@ -28,7 +28,7 @@ class TestEliminateSettings(DSLTestCase):
         keep = UniquenessStmt(Row(1))
         ast = AST([AllowedNumbersStmt([1, 2, 3]), keep])
 
-        EliminateSettingsPass().run(ast, self.ctx)
+        ast = EliminateSettingsPass().run(ast, self.ctx)
 
         assert ast.stmts == [keep]
         assert self.ctx.get(CtxKey.ALLOWED_NUMBERS) == {1, 2, 3}

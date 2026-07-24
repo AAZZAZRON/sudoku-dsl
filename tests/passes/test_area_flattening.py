@@ -23,9 +23,9 @@ class TestAreaFlattening(DSLTestCase):
         leaves = [Cell(2, 3), Rows(), Columns(), Boxes(3, 3), Row(5), Column(6), Box(7)]
         ast = make_ast(Region(list(leaves)))
 
-        AreaFlatteningPass().run(ast, self.ctx)
+        ast = AreaFlatteningPass().run(ast, self.ctx)
 
-        assert ast.stmts[0].region.area == leaves
+        assert ast.stmts[0].area.area == leaves
 
     def test_flattens_once(self):
         ast = make_ast(
@@ -38,9 +38,9 @@ class TestAreaFlattening(DSLTestCase):
             )
         )
 
-        AreaFlatteningPass().run(ast, self.ctx)
+        ast = AreaFlatteningPass().run(ast, self.ctx)
 
-        assert ast.stmts[0].region.area == [Cell(4, 4), Rows(), Columns(), Boxes(2, 2)]
+        assert ast.stmts[0].area.area == [Cell(4, 4), Rows(), Columns(), Boxes(2, 2)]
 
     def test_flattens_multiple_levels(self):
         ast = make_ast(
@@ -59,9 +59,9 @@ class TestAreaFlattening(DSLTestCase):
             )
         )
 
-        AreaFlatteningPass().run(ast, self.ctx)
+        ast = AreaFlatteningPass().run(ast, self.ctx)
 
-        assert ast.stmts[0].region.area == [
+        assert ast.stmts[0].area.area == [
             Row(1),
             Column(2),
             Box(3),

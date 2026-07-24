@@ -29,16 +29,16 @@ class TestEliminateDupedArea(DSLTestCase):
         areas = [Cell(1, 1), Row(2), Column(3), Rows(), Columns(), Box(4), Boxes(2, 2)]
         ast = make_ast(list(areas))
 
-        EliminateDupedAreaPass().run(ast, self.ctx)
+        ast = EliminateDupedAreaPass().run(ast, self.ctx)
 
-        assert_same_areas(ast.stmts[0].region.area, areas)
+        assert_same_areas(ast.stmts[0].area.area, areas)
 
     def test_dedupes_once(self):
         ast = make_ast([Cell(1, 1), Cell(1, 1), Row(2), Column(3)])
 
-        EliminateDupedAreaPass().run(ast, self.ctx)
+        ast = EliminateDupedAreaPass().run(ast, self.ctx)
 
-        assert_same_areas(ast.stmts[0].region.area, [Cell(1, 1), Row(2), Column(3)])
+        assert_same_areas(ast.stmts[0].area.area, [Cell(1, 1), Row(2), Column(3)])
 
     def test_dedupes_multiple(self):
         ast = make_ast(
@@ -55,10 +55,10 @@ class TestEliminateDupedArea(DSLTestCase):
             ]
         )
 
-        EliminateDupedAreaPass().run(ast, self.ctx)
+        ast = EliminateDupedAreaPass().run(ast, self.ctx)
 
         assert_same_areas(
-            ast.stmts[0].region.area,
+            ast.stmts[0].area.area,
             [Cell(1, 1), Row(1), Column(2), Box(3), Boxes(2, 2)],
         )
 
@@ -71,6 +71,6 @@ class TestEliminateDupedArea(DSLTestCase):
 
         ast = make_ast([a, b])
 
-        EliminateDupedAreaPass().run(ast, self.ctx)
+        ast = EliminateDupedAreaPass().run(ast, self.ctx)
 
-        assert ast.stmts[0].region.area == [Row(1)]
+        assert ast.stmts[0].area.area == [Row(1)]
