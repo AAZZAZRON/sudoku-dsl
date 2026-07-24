@@ -16,3 +16,8 @@
     - DSL compiler -> constraint graph (which should have enough information for styling and constraint logic)
     - build a separate frontend, where on edit, check the constraints on that cell to assert the graph is correct
 - need to eventually add golden tests. Not sure what the best way is to easily write test cases for this :(. Maybe a combinatorial generator :O
+- added eliminate area sugar pass (not done)
+    - maybe there should be a good way to assert pre/post conditions
+- fully thought out `Area` architecture
+    - Rows, Columns, Row, Column, Boxes, Box, Cells, Cell, Region, Diagonal
+
