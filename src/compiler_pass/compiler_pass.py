@@ -28,7 +28,6 @@ class RequestCtx:
 
 class CompilerPass(ABC):
     @abstractmethod
-    def run(self, ast: AST, ctx: RequestCtx) -> None:
-        pass
-    
+    def run(self, ast: AST, ctx: RequestCtx) -> AST:
+        return ast
     

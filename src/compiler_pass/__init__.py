@@ -1,4 +1,5 @@
 from .compiler_pass import RequestCtx
+from .eliminate_settings import EliminateSettingsPass
+from .eliminate_area_sugar import EliminateAreaSugarPass
 from .area_flattening import AreaFlatteningPass
 from .eliminate_duped_area import EliminateDupedAreaPass
-from .eliminate_settings import EliminateSettingsPass

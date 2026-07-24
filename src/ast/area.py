@@ -1,7 +1,6 @@
 from __future__ import annotations
 from dataclasses import dataclass
 
-# Types
 @dataclass
 class Area:
     pass
@@ -55,33 +54,5 @@ class Box(Area):
 @dataclass
 class Region(NestableArea):
     pass
-    # __eq__ is not needed because Regions will never be compared. 
+    # __eq__ is not needed because Regions will never be compared.
     # Other Areas are compared during EliminateDupedAreaPass
-
-# Statements
-@dataclass
-class Stmt:
-    pass
-
-@dataclass
-class NameStmt(Stmt):
-    name: str
-
-@dataclass
-class GridSizeStmt(Stmt):
-    row_size: int
-    col_size: int
-
-@dataclass
-class AllowedNumbersStmt(Stmt):
-    numbers: list[int]
-
-@dataclass
-class UniquenessStmt(Stmt):
-    region: Area
-
-
-# AST
-@dataclass
-class AST:
-    stmts: list[Stmt]

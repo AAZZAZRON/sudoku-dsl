@@ -1,4 +1,4 @@
-from ast import AST
+from src.ast import AST
 
 from .compiler_pass import *
 
@@ -11,6 +11,7 @@ class PassManager:
         ]
         self.rctx = RequestCtx()
     
-    def run(self, ast: AST) -> None:
+    def run(self, ast: AST) -> AST:
         for p in self.passes:
-            p.run(ast, self.rctx)
+            ast = p.run(ast, self.rctx)
+        return ast
