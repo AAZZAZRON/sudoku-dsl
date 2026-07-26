@@ -1,5 +1,5 @@
 unique region {
     region {
         r1c1, row 1, column 1, box 1
-    }, rows, columns, boxes 3 by 3, 
+    }, rows, columns, boxes,
 };

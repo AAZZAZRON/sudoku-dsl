@@ -1,3 +1,5 @@
+import pytest
+
 from src.ast import (
     AST,
     UniquenessStmt,
@@ -5,9 +7,7 @@ from src.ast import (
     Cell,
     Row,
     Column,
-    Rows,
-    Columns,
-    Boxes,
+    Box,
 )
 from src.compiler_pass.eliminate_area_sugar import EliminateAreaSugarPass
 from src.compiler_pass.compiler_pass import CtxKey
@@ -27,29 +27,13 @@ class TestEliminateAreaSugar(DSLTestCase):
         super().setup_method()
         self.ctx.set(CtxKey.ROWS, GRID_SIZE)
         self.ctx.set(CtxKey.COLS, GRID_SIZE)
+        self.ctx.set(CtxKey.BOX_ROW_SIZE, 2)
+        self.ctx.set(CtxKey.BOX_COL_SIZE, 2)
 
     def run_pass(self, area):
         ast = make_ast(area)
         result = EliminateAreaSugarPass().run(ast, self.ctx)
         return result.stmts[0].area
-
-    def test_rows(self):
-        result = self.run_pass(Rows())
-
-        expected = Region([
-            Region([Cell(x, y) for x in range(GRID_SIZE)])
-            for y in range(GRID_SIZE)
-        ])
-        assert result == expected
-
-    def test_columns(self):
-        result = self.run_pass(Columns())
-
-        expected = Region([
-            Region([Cell(x, y) for y in range(GRID_SIZE)])
-            for x in range(GRID_SIZE)
-        ])
-        assert result == expected
 
     def test_row(self):
         result = self.run_pass(Row(2))
@@ -63,38 +47,27 @@ class TestEliminateAreaSugar(DSLTestCase):
         expected = Region([Cell(1, y) for y in range(GRID_SIZE)])
         assert result == expected
 
-    def test_boxes(self):
+    def test_box(self):
         box_size = 2
-        result = self.run_pass(Boxes(box_size, box_size))
+        result = self.run_pass(Box(1))
+
+        expected = Region([Cell(x, y) for y in range(box_size) for x in range(box_size)])
+        assert result == expected
+
+    def test_box_second_in_grid(self):
+        box_size = 2
+        result = self.run_pass(Box(2))
 
         expected = Region([
-            Region([
-                Cell(x, y)
-                for x in range(box_col * box_size, (box_col + 1) * box_size)
-                for y in range(box_row * box_size, (box_row + 1) * box_size)
-            ])
-            for box_row in range(GRID_SIZE // box_size)
-            for box_col in range(GRID_SIZE // box_size)
+            Cell(box_size + x, y) for y in range(box_size) for x in range(box_size)
         ])
         assert result == expected
 
-    def test_rows_inside_region(self):
-        result = self.run_pass(Region([Rows()]))
-
-        expected_rows = Region([
-            Region([Cell(x, y) for x in range(GRID_SIZE)])
-            for y in range(GRID_SIZE)
-        ])
-        assert result == Region([expected_rows])
-
-    def test_columns_inside_region(self):
-        result = self.run_pass(Region([Columns()]))
-
-        expected_columns = Region([
-            Region([Cell(x, y) for y in range(GRID_SIZE)])
-            for x in range(GRID_SIZE)
-        ])
-        assert result == Region([expected_columns])
+    def test_box_out_of_bounds_raises(self):
+        with pytest.raises(Exception):
+            self.run_pass(Box(0))
+        with pytest.raises(Exception):
+            self.run_pass(Box(5))
 
     def test_row_inside_region(self):
         result = self.run_pass(Region([Row(0)]))
@@ -108,34 +81,18 @@ class TestEliminateAreaSugar(DSLTestCase):
         expected_column = Region([Cell(3, y) for y in range(GRID_SIZE)])
         assert result == Region([expected_column])
 
-    def test_boxes_inside_region(self):
+    def test_box_inside_region(self):
         box_size = 2
-        result = self.run_pass(Region([Boxes(box_size, box_size)]))
+        result = self.run_pass(Region([Box(1)]))
 
-        expected_boxes = Region([
-            Region([
-                Cell(x, y)
-                for x in range(box_col * box_size, (box_col + 1) * box_size)
-                for y in range(box_row * box_size, (box_row + 1) * box_size)
-            ])
-            for box_row in range(GRID_SIZE // box_size)
-            for box_col in range(GRID_SIZE // box_size)
-        ])
-        assert result == Region([expected_boxes])
+        expected_box = Region([Cell(x, y) for y in range(box_size) for x in range(box_size)])
+        assert result == Region([expected_box])
 
     def test_mixed_sugar_inside_region(self):
-        result = self.run_pass(Region([Row(0), Column(3), Boxes(2, 2)]))
+        result = self.run_pass(Region([Row(0), Column(3), Box(1)]))
 
         expected_row = Region([Cell(x, 0) for x in range(GRID_SIZE)])
         expected_column = Region([Cell(3, y) for y in range(GRID_SIZE)])
         box_size = 2
-        expected_boxes = Region([
-            Region([
-                Cell(x, y)
-                for x in range(box_col * box_size, (box_col + 1) * box_size)
-                for y in range(box_row * box_size, (box_row + 1) * box_size)
-            ])
-            for box_row in range(GRID_SIZE // box_size)
-            for box_col in range(GRID_SIZE // box_size)
-        ])
-        assert result == Region([expected_row, expected_column, expected_boxes])
+        expected_box = Region([Cell(x, y) for y in range(box_size) for x in range(box_size)])
+        assert result == Region([expected_row, expected_column, expected_box])

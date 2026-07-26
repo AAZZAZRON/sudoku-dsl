@@ -20,7 +20,7 @@ def make_ast(region):
 
 class TestAreaFlattening(DSLTestCase):
     def test_no_nesting(self):
-        leaves = [Cell(2, 3), Rows(), Columns(), Boxes(3, 3), Row(5), Column(6), Box(7)]
+        leaves = [Cell(2, 3), Rows(), Columns(), Boxes(), Row(5), Column(6), Box(7)]
         ast = make_ast(Region(list(leaves)))
 
         ast = AreaFlatteningPass().run(ast, self.ctx)
@@ -33,14 +33,14 @@ class TestAreaFlattening(DSLTestCase):
                 [
                     Cell(4, 4),
                     Region([Rows(), Columns()]),
-                    Boxes(2, 2),
+                    Boxes(),
                 ]
             )
         )
 
         ast = AreaFlatteningPass().run(ast, self.ctx)
 
-        assert ast.stmts[0].area.area == [Cell(4, 4), Rows(), Columns(), Boxes(2, 2)]
+        assert ast.stmts[0].area.area == [Cell(4, 4), Rows(), Columns(), Boxes()]
 
     def test_flattens_multiple_levels(self):
         ast = make_ast(
@@ -51,7 +51,7 @@ class TestAreaFlattening(DSLTestCase):
                         [
                             Column(2),
                             Region([Box(3), Cell(5, 5)]),
-                            Boxes(3, 3),
+                            Boxes(),
                         ]
                     ),
                     Columns(),
@@ -66,6 +66,6 @@ class TestAreaFlattening(DSLTestCase):
             Column(2),
             Box(3),
             Cell(5, 5),
-            Boxes(3, 3),
+            Boxes(),
             Columns(),
         ]

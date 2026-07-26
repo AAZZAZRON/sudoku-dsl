@@ -1,9 +1,10 @@
 name KillerSudoku;
 grid 9 by 9;
+boxsize 3 by 3;
 numbers { 1, 2, 3, 4, 5, 6, 7, 8, 9};
 unique rows;
 unique columns;
-unique boxes 3 by 3;
+unique boxes;
 unique region {
     region {
         r1c1, r1c2, r1c3, r2c1

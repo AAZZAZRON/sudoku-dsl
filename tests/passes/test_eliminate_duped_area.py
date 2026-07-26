@@ -26,7 +26,7 @@ def assert_same_areas(actual, expected):
 
 class TestEliminateDupedArea(DSLTestCase):
     def test_no_dupes_is_a_no_op(self):
-        areas = [Cell(1, 1), Row(2), Column(3), Rows(), Columns(), Box(4), Boxes(2, 2)]
+        areas = [Cell(1, 1), Row(2), Column(3), Rows(), Columns(), Box(4), Boxes()]
         ast = make_ast(list(areas))
 
         ast = EliminateDupedAreaPass().run(ast, self.ctx)
@@ -50,8 +50,8 @@ class TestEliminateDupedArea(DSLTestCase):
                 Column(2),
                 Column(2),
                 Box(3),
-                Boxes(2, 2),
-                Boxes(2, 2),
+                Boxes(),
+                Boxes(),
             ]
         )
 
@@ -59,7 +59,7 @@ class TestEliminateDupedArea(DSLTestCase):
 
         assert_same_areas(
             ast.stmts[0].area.area,
-            [Cell(1, 1), Row(1), Column(2), Box(3), Boxes(2, 2)],
+            [Cell(1, 1), Row(1), Column(2), Box(3), Boxes()],
         )
 
     def test_equal_but_distinct_instances_dedupe(self):
