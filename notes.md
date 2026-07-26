@@ -25,3 +25,11 @@
 - To add a new type to the compiler
 - add the corresponding tokens to `tokens.py` and how to lex them in `lexer.py`. Create corresponding types in `src/ast` and how to parse them in `parser.py`. Add default methods to `src.visitors`.
 - #todo create combinatorial test case generator with expectation golden files. 
+
+## 07/26
+- #TODO: fix diagonals
+- added Cells and better Box extrapolation
+- fixed bug so that unique Rows actually expands to unique Row 1, unique Row 2, etc. 
+- added region connectivity checker to differentiate between Region and Cells
+- #Todo: better stack trace error handling? (line numbers)
+- #TODO: need to get a basic frontend working so I can test the whole thing end to end in the beginning to catch anything that happens
