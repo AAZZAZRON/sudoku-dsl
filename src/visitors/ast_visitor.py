@@ -8,6 +8,7 @@ class ASTVisitor(AstHandlers):
             match stmt:
                 case NameStmt(): new_stmts.append(self.handleNameStmt(stmt))
                 case GridSizeStmt(): new_stmts.append(self.handleGridSizeStmt(stmt))
+                case BoxSizeStmt(): new_stmts.append(self.handleBoxSizeStmt(stmt))
                 case AllowedNumbersStmt(): new_stmts.append(self.handleAllowedNumbersStmt(stmt))
                 case UniquenessStmt():
                     new_stmts.append(self.handleUniquenessStmt(UniquenessStmt(self.traverseArea(stmt.area))))

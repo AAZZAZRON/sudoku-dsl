@@ -17,6 +17,11 @@ class GridSizeStmt(Stmt):
     col_size: int
 
 @dataclass
+class BoxSizeStmt(Stmt):
+    box_row_size: int
+    box_col_size: int
+
+@dataclass
 class AllowedNumbersStmt(Stmt):
     numbers: list[int]
 

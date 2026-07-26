@@ -7,12 +7,16 @@ class CtxKey(Enum):
     NAME = "name"
     ROWS = "rows"
     COLS = "cols"
+    BOX_ROW_SIZE = "box_row_size"
+    BOX_COL_SIZE = "box_col_size"
     ALLOWED_NUMBERS = "allowed_numbers"
 
 default_key_vals = {
     CtxKey.NAME: "My-Sudoku",
     CtxKey.ROWS: 9,
     CtxKey.COLS: 9,
+    CtxKey.BOX_ROW_SIZE: 3,
+    CtxKey.BOX_COL_SIZE: 3,
     CtxKey.ALLOWED_NUMBERS: set(range(1, 10))
 }
 

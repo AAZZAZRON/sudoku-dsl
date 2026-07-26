@@ -3,3 +3,5 @@ from .eliminate_settings import EliminateSettingsPass
 from .eliminate_area_sugar import EliminateAreaSugarPass
 from .area_flattening import AreaFlatteningPass
 from .eliminate_duped_area import EliminateDupedAreaPass
+from .check_region_connectiveness import CheckRegionConnectivenessPass
+from .expand_expandable_area import ExpandExpandableAreasPass

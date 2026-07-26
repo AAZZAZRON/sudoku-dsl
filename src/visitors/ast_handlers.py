@@ -8,6 +8,9 @@ class AstHandlers():
     def handleGridSizeStmt(self, stmt: GridSizeStmt) -> Stmt | None:
         return stmt
 
+    def handleBoxSizeStmt(self, stmt: BoxSizeStmt) -> Stmt | None:
+        return stmt
+
     def handleAllowedNumbersStmt(self, stmt: AllowedNumbersStmt) -> Stmt | None:
         return stmt
 

@@ -4,35 +4,24 @@ from src.ast import *
 from src.visitors.ast_visitor import ASTVisitor
 
 class EliminateAreaSugarPass(CompilerPass, ASTVisitor):
-    def handleRows(self, rows: Rows):
-        return Region([
-            Region([Cell(x, y) for x in range(self.ctx.get(CtxKey.COLS))])
-            for y in range(self.ctx.get(CtxKey.ROWS))
-        ])
-    def handleColumns(self, cols: Columns):
-        return Region([
-            Region([Cell(x, y) for y in range(self.ctx.get(CtxKey.ROWS))])
-            for x in range(self.ctx.get(CtxKey.COLS))
-        ])
-    
-    def handleBoxes(self, boxes: Boxes):
-        assert self.ctx.get(CtxKey.ROWS) % boxes.row_size == 0, "Rows must be divisible by box row size"
-        assert self.ctx.get(CtxKey.COLS) % boxes.col_size == 0, "Cols must be divisible by box col size"
-        return Region([
-            Region([
-                Cell(x, y)
-                for x in range(box_col * boxes.col_size, (box_col + 1) * boxes.col_size)
-                for y in range(box_row * boxes.row_size, (box_row + 1) * boxes.row_size)
-            ])
-            for box_row in range(self.ctx.get(CtxKey.ROWS) // boxes.row_size)
-            for box_col in range(self.ctx.get(CtxKey.COLS) // boxes.col_size)
-        ])
     def handleRow(self, row: Row):
         return Region([Cell(x, row.row) for x in range(self.ctx.get(CtxKey.COLS))])
     def handleColumn(self, col: Column):
         return Region([Cell(col.col, y) for y in range(self.ctx.get(CtxKey.ROWS))])
     def handleBox(self, box: Box):
-        raise NotImplementedError("Box sugar is not supported yet. Use Boxes instead.")
+        row_size = self.ctx.get(CtxKey.ROWS) // self.ctx.get(CtxKey.BOX_ROW_SIZE)
+        col_size = self.ctx.get(CtxKey.COLS) // self.ctx.get(CtxKey.BOX_COL_SIZE)
+        num_boxes = row_size * col_size
+        if box.num < 1 or box.num > num_boxes:
+            raise Exception(f"Box number {box.num} is out of bounds. Must be between 1 and {num_boxes}")
+        start_row = ((box.num - 1) // col_size) * self.ctx.get(CtxKey.BOX_ROW_SIZE)
+        start_col = ((box.num - 1) % col_size) * self.ctx.get(CtxKey.BOX_COL_SIZE)
+        return Region([
+            Cell(start_col + x, start_row + y)
+            for y in range(self.ctx.get(CtxKey.BOX_ROW_SIZE))
+            for x in range(self.ctx.get(CtxKey.BOX_COL_SIZE))
+        ])
+
     def handleDiagonal(self, diagonal: Diagonal):
         start = diagonal.start
         end = diagonal.end

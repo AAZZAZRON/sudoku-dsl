@@ -41,6 +41,7 @@ class Lexer:
         match s:
             case "name": kind = TokenKind.NAME
             case "grid": kind = TokenKind.GRID
+            case "boxsize": kind = TokenKind.BOXSIZE
             case "region": kind = TokenKind.REGION
             case "cells": kind = TokenKind.CELLS
             case "diagonal": kind = TokenKind.DIAGONAL

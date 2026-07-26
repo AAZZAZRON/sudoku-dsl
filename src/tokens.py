@@ -16,6 +16,7 @@ class TokenKind(Enum):
     # keywords
     NAME = auto()
     GRID = auto()
+    BOXSIZE = auto()
     UNIQUE = auto()
     NUMBERS = auto()
     BY = auto()
