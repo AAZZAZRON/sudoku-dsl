@@ -21,3 +21,7 @@
 - fully thought out `Area` architecture
     - Rows, Columns, Row, Column, Boxes, Box, Cells, Cell, Region, Diagonal
 
+## 07/25
+- To add a new type to the compiler
+- add the corresponding tokens to `tokens.py` and how to lex them in `lexer.py`. Create corresponding types in `src/ast` and how to parse them in `parser.py`. Add default methods to `src.visitors`.
+- #todo create combinatorial test case generator with expectation golden files. 

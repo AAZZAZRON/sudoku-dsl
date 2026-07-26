@@ -42,6 +42,8 @@ class Lexer:
             case "name": kind = TokenKind.NAME
             case "grid": kind = TokenKind.GRID
             case "region": kind = TokenKind.REGION
+            case "cells": kind = TokenKind.CELLS
+            case "diagonal": kind = TokenKind.DIAGONAL
             case "numbers": kind = TokenKind.NUMBERS
             case "unique": kind = TokenKind.UNIQUE
             case "by": kind = TokenKind.BY

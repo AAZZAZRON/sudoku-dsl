@@ -56,3 +56,16 @@ class Region(NestableArea):
     pass
     # __eq__ is not needed because Regions will never be compared.
     # Other Areas are compared during EliminateDupedAreaPass
+
+@dataclass
+class Cells(NestableArea):
+    pass
+    # __eq__ is not needed because Cells will never be compared.
+    # Other Areas are compared during EliminateDupedAreaPass
+
+@dataclass
+class Diagonal(Area):
+    start: Cell
+    end: Cell
+    def __eq__(self, other):
+        return isinstance(other, Diagonal) and self.start == other.start and self.end == other.end

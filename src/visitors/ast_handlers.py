@@ -38,3 +38,9 @@ class AstHandlers():
 
     def handleRegion(self, area: Region) -> Area:
         return area
+    
+    def handleCells(self, area: Cells) -> Area:
+        return area
+    
+    def handleDiagonal(self, area: Diagonal) -> Area:
+        return area

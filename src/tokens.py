@@ -23,7 +23,9 @@ class TokenKind(Enum):
     
     # area
     REGION = auto()
+    CELLS = auto()
     CELL = auto()
+    DIAGONAL = auto()
     ROWS = auto()
     ROW = auto()
     COLUMNS = auto()

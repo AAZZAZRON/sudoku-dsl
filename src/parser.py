@@ -47,15 +47,23 @@ class Parser:
             case TokenKind.BOX:
                 num = self.next_token_is(TokenKind.INTEGER, "box number").lexeme
                 return Box(num)
-            case TokenKind.REGION:
-                self.next_token_is(TokenKind.LBRACKET, "region opening {")
+            case TokenKind.REGION | TokenKind.CELLS:
+                typ = "region" if nex.kind == TokenKind.REGION else "cells"
+                self.next_token_is(TokenKind.LBRACKET, f"{typ} opening {{")
                 coverage = []
                 while self.peek_token().kind != TokenKind.RBRACKET:
                     coverage.append(self.parse_area())
                     if self.peek_token().kind == TokenKind.COMMA:
                         self.next_token()
-                self.next_token_is(TokenKind.RBRACKET, "region closing }")
-                return Region(coverage)
+                self.next_token_is(TokenKind.RBRACKET, f"{typ} closing }}")
+                return Region(coverage) if nex.kind == TokenKind.REGION else Cells(coverage)
+            case TokenKind.DIAGONAL:
+                self.next_token_is(TokenKind.LBRACKET, "diagonal opening {")
+                start = self.parse_area()
+                self.next_token_is(TokenKind.COMMA, "diagonal comma")
+                end = self.parse_area()
+                self.next_token_is(TokenKind.RBRACKET, "diagonal closing }")
+                return Diagonal(start, end)
             case _: raise Exception(f"Expected area token, got {nex.kind}")
     
     def parse_numbers_stmt(self):

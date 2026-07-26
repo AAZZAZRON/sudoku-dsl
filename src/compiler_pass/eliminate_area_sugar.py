@@ -33,7 +33,19 @@ class EliminateAreaSugarPass(CompilerPass, ASTVisitor):
         return Region([Cell(col.col, y) for y in range(self.ctx.get(CtxKey.ROWS))])
     def handleBox(self, box: Box):
         raise NotImplementedError("Box sugar is not supported yet. Use Boxes instead.")
-    
+    def handleDiagonal(self, diagonal: Diagonal):
+        start = diagonal.start
+        end = diagonal.end
+        if abs(start.row - end.row) != abs(start.col - end.col):
+            raise Exception("Diagonal must be a straight line")
+        if start.row == end.row or start.col == end.col:
+            raise Exception("Diagonal cannot be a straight line")
+        row_step = 1 if end.row > start.row else -1
+        col_step = 1 if end.col > start.col else -1
+        return Cells([
+            Cell(start.col + i * col_step, start.row + i * row_step)
+            for i in range(abs(start.row - end.row) + 1)
+        ])
     
     def run(self, ast: AST, ctx: RequestCtx) -> AST:
         self.ctx = ctx

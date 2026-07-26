@@ -7,6 +7,7 @@ class PassManager:
         self.passes = [
             EliminateSettingsPass(),
             AreaFlatteningPass(),
+            EliminateAreaSugarPass(),
             EliminateDupedAreaPass(),
         ]
         self.rctx = RequestCtx()

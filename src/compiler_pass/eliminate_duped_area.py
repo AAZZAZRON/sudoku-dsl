@@ -11,6 +11,12 @@ class EliminateDupedAreaPass(CompilerPass, ASTVisitor):
             if area not in deduped:
                 deduped.append(area)
         return Region(deduped)
+    def handleCells(self, cells: Cells): # O(N^2)
+        deduped = []
+        for area in cells.area:
+            if area not in deduped:
+                deduped.append(area)
+        return Cells(deduped)
 
     def run(self, ast: AST, ctx: RequestCtx) -> AST:
         self.ctx = ctx

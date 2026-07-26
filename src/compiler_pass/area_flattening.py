@@ -15,6 +15,8 @@ class AreaFlatteningPass(CompilerPass, ASTVisitor):
     
     def handleRegion(self, region: Region):
         return Region(self.flatten_area(region.area))
+    def handleCells(self, cells: Cells):
+        return Cells(self.flatten_area(cells.area))
 
     def run(self, ast: AST, ctx: RequestCtx) -> AST:
         self.ctx = ctx

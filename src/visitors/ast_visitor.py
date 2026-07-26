@@ -28,3 +28,13 @@ class ASTVisitor(AstHandlers):
                 for nested_area in area.area:
                     new_area.append(self.traverseArea(nested_area))
                 return self.handleRegion(Region(new_area))
+            case Cells():
+                new_area = []
+                for nested_area in area.area:
+                    new_area.append(self.traverseArea(nested_area))
+                return self.handleCells(Cells(new_area))
+            case Diagonal():
+                new_start = self.traverseArea(area.start)
+                new_end = self.traverseArea(area.end)
+                return self.handleDiagonal(Diagonal(new_start, new_end))
+
