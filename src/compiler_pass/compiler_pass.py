@@ -30,6 +30,9 @@ class RequestCtx:
     def set(self, key: CtxKey, value):
         self.ctx[key] = value
 
+    def has(self, key: CtxKey) -> bool:
+        return key in self.ctx
+
 class CompilerPass(ABC):
     @abstractmethod
     def run(self, ast: AST, ctx: RequestCtx) -> AST:

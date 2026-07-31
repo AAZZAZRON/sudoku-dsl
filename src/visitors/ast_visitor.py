@@ -12,7 +12,6 @@ class ASTVisitor(AstHandlers):
                 case AllowedNumbersStmt(): new_stmts.append(self.handleAllowedNumbersStmt(stmt))
                 case UniquenessStmt():
                     new_stmts.append(self.handleUniquenessStmt(UniquenessStmt(self.traverseArea(stmt.area))))
-            print(new_stmts)
         return AST([stmt for stmt in new_stmts if stmt is not None])
 
     def traverseArea(self, area: Area) -> Area:

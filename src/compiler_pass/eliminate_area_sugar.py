@@ -1,5 +1,6 @@
 # Post: Areas should only be Cell, Cells, or Region. 
 from src.compiler_pass.compiler_pass import CompilerPass, RequestCtx, CtxKey
+from src.compiler_pass.exceptions import CompilerPassException
 from src.ast import *
 from src.visitors.ast_visitor import ASTVisitor
 
@@ -13,7 +14,7 @@ class EliminateAreaSugarPass(CompilerPass, ASTVisitor):
         col_size = self.ctx.get(CtxKey.COLS) // self.ctx.get(CtxKey.BOX_COL_SIZE)
         num_boxes = row_size * col_size
         if box.num < 1 or box.num > num_boxes:
-            raise Exception(f"Box number {box.num} is out of bounds. Must be between 1 and {num_boxes}")
+            raise CompilerPassException(type(self).__name__, f"Box number {box.num} is out of bounds. Must be between 1 and {num_boxes}")
         start_row = ((box.num - 1) // col_size) * self.ctx.get(CtxKey.BOX_ROW_SIZE)
         start_col = ((box.num - 1) % col_size) * self.ctx.get(CtxKey.BOX_COL_SIZE)
         return Region([
@@ -26,9 +27,9 @@ class EliminateAreaSugarPass(CompilerPass, ASTVisitor):
         start = diagonal.start
         end = diagonal.end
         if abs(start.row - end.row) != abs(start.col - end.col):
-            raise Exception("Diagonal must be a straight line")
+            raise CompilerPassException(type(self).__name__, "Diagonal must be a straight line")
         if start.row == end.row or start.col == end.col:
-            raise Exception("Diagonal cannot be a straight line")
+            raise CompilerPassException(type(self).__name__, "Diagonal cannot be a straight line")
         row_step = 1 if end.row > start.row else -1
         col_step = 1 if end.col > start.col else -1
         return Cells([

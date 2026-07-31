@@ -1,5 +1,6 @@
 # Runs after EliminateDupedAreaPass to ensure that all regions are connected. 
 from src.compiler_pass.compiler_pass import CompilerPass, RequestCtx
+from src.compiler_pass.exceptions import CompilerPassException
 from src.ast import *
 from src.visitors.ast_visitor import ASTVisitor
 from collections import deque
@@ -20,9 +21,8 @@ class CheckRegionConnectivenessPass(CompilerPass, ASTVisitor):
         return len(visited) == len(s)
 
     def handleRegion(self, region: Region):
-        print(region)
         if not self.isConnected(region.area):
-            raise Exception("Region object should be connected")
+            raise CompilerPassException(type(self).__name__, "Region object should be connected")
         return region
 
     def run(self, ast: AST, ctx: RequestCtx) -> AST:

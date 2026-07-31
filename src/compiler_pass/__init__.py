@@ -1,7 +1,9 @@
 from .compiler_pass import RequestCtx
+from .exceptions import CompilerPassException, CompilerPassWarning
 from .eliminate_settings import EliminateSettingsPass
 from .eliminate_area_sugar import EliminateAreaSugarPass
 from .area_flattening import AreaFlatteningPass
 from .eliminate_duped_area import EliminateDupedAreaPass
+from .eliminate_empty_stmts import EliminateEmptyStmtsPass
 from .check_region_connectiveness import CheckRegionConnectivenessPass
 from .expand_expandable_area import ExpandExpandableAreasPass

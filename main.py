@@ -5,7 +5,7 @@ from src.pass_manager import PassManager
 
 if __name__ == "__main__":
     file = input()
-    tokens = Lexer(f"tests/{file}.ir").lex()
+    tokens = Lexer(f"tests/data/{file}.ir").lex()
     print(f"Tokens: {tokens}")
     ast = Parser(tokens).parse()
     print(f"AST: {ast}")
