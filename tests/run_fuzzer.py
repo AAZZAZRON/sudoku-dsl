@@ -3,7 +3,7 @@ from src.compiler_pass.exceptions import CompilerPassException
 from tests.fuzz.fuzzer import Fuzzer
 
 
-def run_fuzzer(iterations: int = 1000, depth: int = 10):
+def run_fuzzer(iterations: int = 10000, depth: int = 10):
     fuzzer = Fuzzer()
     failures = []
 

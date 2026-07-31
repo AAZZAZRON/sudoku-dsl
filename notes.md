@@ -33,3 +33,10 @@
 - added region connectivity checker to differentiate between Region and Cells
 - #Todo: better stack trace error handling? (line numbers)
 - #TODO: need to get a basic frontend working so I can test the whole thing end to end in the beginning to catch anything that happens
+
+## 07/30
+- #TODO: fix diagonals (it can't really be boiled down to `Cells` because I need to know the rules)
+- added fuzzing (grammar fuzzing) and compiler pass property testing with custom exceptions and warnings
+- added a `EliminateEmptyStmts` pass to eliminate states with empty area
+- #TODO: think about having the AST generate two graph views - one for constraints and one for graphics
+    - maybe flatten area and then break into two backend passes
