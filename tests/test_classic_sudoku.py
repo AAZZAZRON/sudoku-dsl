@@ -59,7 +59,7 @@ def encode_sudoku(puzzle: list[list[int]]) -> list[Clause]:
                 clauses.extend(given(i + 1, j + 1, puzzle[i][j]))
     return clauses
 
-
+# python tests/test_classic_sudoku.py tests/classic_sudoku.json tests/out.cnf
 if __name__ == "__main__":
     import sys
     import json
