@@ -1,0 +1,9 @@
+constraint antiKnight {
+    for (cell : cells) {
+        for (add : region {(1, 2), (1, 2)}) {
+            cell != cell + add;
+        }
+    }
+}
+
+GIVEN r1c1 = 5;
