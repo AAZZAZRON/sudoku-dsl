@@ -1,33 +1,33 @@
-"""Runs the compiler over a source file and prints the AST.
-
-    python -m src.main tests/test.sud
-
-`compile_file` is the pipeline. Passes are plain functions with honest
-signatures, threaded explicitly -- a transform takes an AST and returns one, an
-analysis returns facts and diagnostics. Adding a pass means calling it here and
-passing its output to whatever needs it, so the type checker enforces ordering.
-"""
-
 import sys
 from pathlib import Path
 
 from src.ast import AST, AstNode, Cell, Given, Region, Stmt, Symbol, children
+from src.boolean_ir import And, conj
+from src.cells import GRID_VARS, SIZE, var_cell
+from src.compiler_pass import *
 from src.diagnostics import CompileError, Diagnostic, Severity, render
 from src.lexer import Lexer
 from src.parser import Parser
-from src.compiler_pass import *
+from tools.dimacs import Result, solve
 
 
-def compile_file(path: Path) -> tuple[AST, list[Diagnostic]]:
+def compile_file(path: Path) -> tuple[AST, And, list[Diagnostic]]:
     tokens = Lexer(str(path)).lex()
     ast = Parser(tokens).parse_ast()
     diagnostics: list[Diagnostic] = []
 
     table, diags = resolve_names(ast)
     diagnostics += diags
-    # ast = expand(ast, table)
+    diagnostics += check_region_correctness(ast)
+
+    ir = And(())
+    if not any(d.severity is Severity.ERROR for d in diagnostics):
+        constraints, diags = pushdown_constraints(ast)
+        diagnostics += diags
+        ir = conj(grid_axioms(), constraints, pushdown_givens(ast))
+
     diagnostics.sort(key=lambda d: d.loc[0].offset)
-    return ast, diagnostics
+    return ast, ir, diagnostics
 
 
 def label(node: AstNode) -> str:
@@ -46,28 +46,54 @@ def dump(node: AstNode, depth: int = 0) -> str:
     return "\n".join([line] + [dump(c, depth + 1) for c in children(node)])
 
 
+def to_grid(result: Result) -> list[list[int]]:
+    grid = [[0] * SIZE for _ in range(SIZE)]
+    for var in result.true_vars():
+        row, col, value = var_cell(var)
+        grid[row - 1][col - 1] = value
+    return grid
+
+
+# python -m src.main tests/classic.sud tests/classic.cnf
 def main(argv: list[str]) -> int:
-    if len(argv) != 1:
-        print("usage: python -m src.main <file.sud>", file=sys.stderr)
+    if not 1 <= len(argv) <= 2:
+        print(f"usage: python -m src.main puzzle.sud [puzzle.cnf]", file=sys.stderr)
         return 2
-    path = Path(argv[0])
-    if not path.is_file():
-        print(f"error: no such file: {path}", file=sys.stderr)
+
+    source = Path(argv[0])
+    cnf_path = Path(argv[1]) if len(argv) == 2 else source.with_suffix(".cnf")
+    if not source.is_file():
+        print(f"error: no such file: {source}", file=sys.stderr)
         return 2
-    text = path.read_text()
+    text = source.read_text()
 
     try:
-        ast, diagnostics = compile_file(path)
+        ast, ir, diagnostics = compile_file(source)
     except CompileError as e:
-        print(render(e.diagnostic, text, str(path)), file=sys.stderr)
+        print(render(e.diagnostic, text, str(source)), file=sys.stderr)
         return 1
 
     for diag in diagnostics:
-        print(render(diag, text, str(path)), file=sys.stderr)
+        print(render(diag, text, str(source)), file=sys.stderr)
     if any(d.severity is Severity.ERROR for d in diagnostics):
         return 1
 
     print(dump(ast))
+    for clause in ir.operands:
+        print(clause)
+
+    numbered, numbering = rename_variables(ir)
+    emit_dimacs(numbered, cnf_path, n_vars=GRID_VARS, comments=[f"compiled from {source}"])
+
+    result = solve(cnf_path)
+    print(f"c {len(ir.operands)} clauses, {result.stats.get('conflicts', 0)} conflicts")
+    if not result.sat:
+        print(f"s {result.status}")
+        return 1
+
+    grid = to_grid(result)
+    for row in grid:
+        print(" ".join(str(value) for value in row))
     return 0
 
 
